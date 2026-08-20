@@ -1,0 +1,31 @@
+name: Build and publish release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.x
+      - name: Publish self-contained launcher
+        shell: pwsh
+        run: dotnet publish .\DiabloLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Assemble ZIP
+        shell: pwsh
+        run: |
+          Copy-Item README.md, LICENSE, THIRD-PARTY-NOTICES.md, launcher.json publish
+          Compress-Archive -Path publish\* -DestinationPath diablo-launcher-win-x64.zip -Force
+      - name: Publish GitHub/Forgejo release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: diablo-launcher-win-x64.zip
+          generate_release_notes: true
