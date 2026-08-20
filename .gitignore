@@ -3,5 +3,6 @@ obj/
 bin/
 publish/
 publish-test*/
+publish-ci-check*/
 *-test.zip
 /diablo.ico
