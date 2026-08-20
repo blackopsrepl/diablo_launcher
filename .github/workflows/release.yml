@@ -22,6 +22,7 @@ jobs:
       - name: Assemble ZIP
         shell: pwsh
         run: |
+          Copy-Item assets publish\assets -Recurse -Force
           Copy-Item README.md, LICENSE, THIRD-PARTY-NOTICES.md, launcher.json publish
           Compress-Archive -Path publish\* -DestinationPath diablo-launcher-win-x64.zip -Force
       - name: Publish GitHub/Forgejo release
